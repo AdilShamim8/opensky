@@ -58,6 +58,16 @@ function alignWindowsPointer(target, current, screen, move, mode) {
   throw Error("Paused · The pointer moved off target");
 }
 
+// Notepad can repeat the last VK_PACKET character when Windows receives a
+// whole burst. Yield between code points, keeping each surrogate pair together.
+async function typeWindowsText(text, driver, check, delay) {
+  for (const character of text) {
+    await check();
+    await driver.type(character);
+    await delay(15);
+  }
+}
+
 function* windowsKeys(held) {
   for (let vk = 8; vk < 223; vk++) {
     // VK_GAMEPAD_A through VK_GAMEPAD_RIGHT_THUMBSTICK_LEFT are controller
@@ -115,6 +125,7 @@ module.exports = {
   watchMovement,
   alignWindowsPointer,
   windowsTyping,
+  typeWindowsText,
   waitForApprovalRelease,
   waitForEnterRelease,
 };
